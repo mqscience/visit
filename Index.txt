@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand: #163C45;
+    --accent: #B3812F;
+    --brand-soft: #E8EFF0;
+    --ink: #1F2A30;
+    --muted: #5F6B7A;
+    --line: #DDE3E7;
+    --bg: #F4F6F7;
+    --ok: #1E7B4F;   --ok-bg: #E6F4EC;
+    --bad: #B42318;  --bad-bg: #FDECEA;
+    --na: #5F6B7A;   --na-bg: #EEF1F4;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  html { scroll-padding-top: 130px; scroll-padding-bottom: 90px; }
+  body {
+    font-family: "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 14px; }
+
+  /* الرأس */
+  .top { background: var(--brand); color: #fff; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 10px rgba(0,0,0,.12); border-bottom: 3px solid var(--accent); }
+  .top .wrap { padding-top: 12px; padding-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { height: 44px; width: auto; flex: none; }
+  .mark { width: 40px; height: 40px; border-radius: 8px; background: rgba(255,255,255,.14); display: grid; place-items: center; font-weight: 700; letter-spacing: .5px; flex: none; }
+  .brand-text { min-width: 0; }
+  .brand-name { font-size: 12px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .progress-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .bar { flex: 1; height: 6px; background: rgba(255,255,255,.2); border-radius: 99px; overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .3s; }
+  .jump { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; font: inherit; font-size: 13px; padding: 4px 8px; max-width: 52%; }
+  .jump option { color: var(--ink); }
+
+  main.wrap { padding-top: 18px; padding-bottom: 110px; }
+  .banner { background: #FFF8E6; border: 1px solid #F3DFA8; color: #6B4E00; border-radius: var(--radius); padding: 10px 14px; margin-bottom: 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 14px; }
+  .linkbtn { background: none; border: 0; color: var(--brand); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 0; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-head { margin: 4px 2px 14px; }
+  .page-head .step { font-size: 13px; color: var(--muted); }
+  .page-head h1 { margin: 2px 0 0; font-size: 21px; color: var(--brand); line-height: 1.4; }
+
+  .notice { background: var(--brand-soft); border-right: 4px solid var(--accent); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; font-size: 14px; }
+  .notice b { display: block; margin-bottom: 2px; color: var(--brand); }
+  .ref-img { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; margin-bottom: 14px; text-align: center; }
+  .ref-img img { max-width: 100%; border-radius: 8px; }
+  .ref-img div { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  /* البطاقات */
+  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; transition: border-color .2s, box-shadow .2s; }
+  .card.has-error { border-color: var(--bad); box-shadow: 0 0 0 3px rgba(180,35,24,.08); }
+  .lbl { display: block; font-weight: 600; margin-bottom: 8px; }
+  .req { color: var(--bad); margin-right: 2px; }
+  .inp { width: 100%; font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .inp:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(22,60,69,.12); }
+  textarea.inp { min-height: 90px; resize: vertical; }
+  .err { color: var(--bad); font-size: 13px; margin-top: 6px; display: none; }
+  .has-error .err { display: block; }
+
+  /* بند التفتيش */
+  .item { border-right: 4px solid var(--line); }
+  .item.s-ok  { border-right-color: var(--ok); }
+  .item.s-bad { border-right-color: var(--bad); }
+  .item.s-na  { border-right-color: var(--na); }
+  .item-q { display: flex; gap: 10px; margin-bottom: 12px; }
+  .code { flex: none; background: var(--brand-soft); color: var(--brand); font-weight: 700; font-size: 13px; border-radius: 8px; padding: 2px 8px; height: fit-content; direction: ltr; }
+  .item-q p { margin: 0; font-weight: 500; }
+
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .chips.many { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .chip span { display: block; text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px 6px; font-weight: 600; font-size: 14px; cursor: pointer; user-select: none; background: #fff; transition: all .15s; }
+  .chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(22,60,69,.25); }
+  .chip input:checked + span { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .chip.v-ok  input:checked + span { background: var(--ok);  border-color: var(--ok); }
+  .chip.v-bad input:checked + span { background: var(--bad); border-color: var(--bad); }
+  .chip.v-na  input:checked + span { background: var(--na);  border-color: var(--na); }
+
+  .item-tools { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .photo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .photo-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; border: 1px dashed var(--brand); color: var(--brand); border-radius: 10px; padding: 8px 12px; font-weight: 600; font-size: 14px; cursor: pointer; background: #fff; }
+  .photo-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .photo.done .photo-btn { border-style: solid; }
+  .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+  .pstatus { font-size: 13px; color: var(--muted); }
+  .photo.done .pstatus { color: var(--ok); }
+  .photo.fail .pstatus { color: var(--bad); }
+  .note { margin-top: 10px; font-size: 14px; padding: 8px 12px; }
+  .ncd { margin-top: 12px; background: var(--bad-bg); border-radius: 10px; padding: 12px; }
+  .ncd-t { font-weight: 700; color: var(--bad); font-size: 14px; margin-bottom: 8px; }
+  .lbl-s { font-weight: 600; font-size: 13px; margin: 10px 0 6px; }
+  .ncd .inp { font-size: 14px; padding: 8px 12px; margin-top: 8px; }
+  .ncd textarea.inp { min-height: 64px; }
+  .ncd .chip span { padding: 8px 4px; font-size: 13px; }
+  .chip.sev-high input:checked + span { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .chip.sev-med  input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.sev-low  input:checked + span { background: var(--na); border-color: var(--na); color: #fff; }
+
+  /* أزرار التنقل */
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); z-index: 20; padding-bottom: env(safe-area-inset-bottom); }
+  .nav .wrap { display: flex; gap: 10px; padding-top: 10px; padding-bottom: 10px; align-items: center; }
+  .btn { font: inherit; font-weight: 700; border-radius: 10px; padding: 12px 18px; border: 1px solid var(--brand); cursor: pointer; }
+  .btn-primary { background: var(--brand); color: #fff; flex: 1; }
+  .btn-ghost { background: #fff; color: var(--brand); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .uploading-note { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* شاشة الإرسال والنجاح */
+  .overlay { position: fixed; inset: 0; background: rgba(22,60,69,.55); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  .overlay.show { display: flex; }
+  .overlay .box { background: #fff; border-radius: 16px; padding: 24px; max-width: 360px; width: 100%; text-align: center; }
+  .spinner { width: 38px; height: 38px; border: 4px solid var(--brand-soft); border-top-color: var(--brand); border-radius: 50%; margin: 0 auto 12px; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .done-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px 20px; text-align: center; }
+  .done-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); font-size: 34px; display: grid; place-items: center; margin: 0 auto 10px; }
+  .done-card h1 { color: var(--brand); font-size: 22px; margin: 6px 0; }
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 18px 0; }
+  .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .kpi b { display: block; font-size: 24px; }
+  .kpi span { font-size: 13px; color: var(--muted); }
+
+  .toast { position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 60; display: none; max-width: 92vw; text-align: center; }
+  .toast.show { display: block; }
+
+  @media (min-width: 640px) {
+    .kpis { grid-template-columns: repeat(4, 1fr); }
+    .page-head h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div id="logo"></div>
+      <div class="brand-text">
+        <div class="brand-name" id="brandName"></div>
+        <div class="brand-title" id="brandTitle"></div>
+      </div>
+    </div>
+    <div class="progress-row" id="progressRow">
+      <div class="bar"><span id="bar"></span></div>
+      <select class="jump" id="jump" aria-label="الانتقال إلى قسم"></select>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="draftBanner" class="banner" hidden>
+    <span>تم استرجاع زيارة لم تُرسل بعد، ويمكنك إكمالها من حيث توقفت.</span>
+    <button type="button" class="linkbtn" id="resetBtn">بدء زيارة جديدة</button>
+  </div>
+  <form id="form" novalidate></form>
+  <div id="doneView" hidden></div>
+</main>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <button type="button" class="btn btn-ghost" id="prevBtn">السابق</button>
+    <span class="uploading-note" id="uploadNote"></span>
+    <button type="button" class="btn btn-primary" id="nextBtn">التالي</button>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay"><div class="box"><div class="spinner"></div><div id="overlayText">جارٍ إرسال التقرير…</div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const DEF = <?!= defJson ?>;
+const S = DEF.settings;
+const DRAFT_KEY = 'qs-kitchen-inspection-draft-v1';
+const CHOICE_CLASS = { 'مطابق': 'v-ok', 'غير مطابق': 'v-bad', 'غير منطبق': 'v-na' };
+const STATE_CLASS  = { 'مطابق': 's-ok', 'غير مطابق': 's-bad', 'غير منطبق': 's-na' };
+
+let state = newState();
+let pageIdx = 0;
+const uploading = {};      // fieldId -> true أثناء الرفع
+const FIELDS = {};         // fieldId -> تعريف الحقل
+DEF.pages.forEach(function (p, i) { p.fields.forEach(function (f) { f.page = i; FIELDS[f.id] = f; }); });
+
+/* ---------- أدوات ---------- */
+function $(s, el) { return (el || document).querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function newState() { return { answers: {}, notes: {}, details: {}, photos: {}, page: 0, submissionId: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }; }
+function run(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    const r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+    r[fn].apply(r, args);
+  });
+}
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 4000);
+}
+function errMsg(e) { return (e && e.message ? e.message : String(e || '')).replace(/^Exception:\s*/, ''); }
+
+/* ---------- المسودة ---------- */
+let saveTimer;
+function saveDraft() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    try { state.page = pageIdx; localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch (e) {}
+  }, 300);
+}
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (d && d.answers) { state = Object.assign(newState(), d); return Object.keys(d.answers).length > 0 || Object.keys(d.photos || {}).length > 0; }
+  } catch (e) {}
+  return false;
+}
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+
+/* ---------- البناء ---------- */
+function reqMark(f) { return f.required ? '<span class="req" aria-hidden="true">*</span>' : ''; }
+
+function photoHtml(id, label) {
+  return '<div class="photo" data-photo="' + id + '">' +
+    '<label class="photo-btn"><input type="file" accept="image/*" data-photo-input="' + id + '" aria-label="' + esc(label || 'إرفاق صورة') + '">' +
+    '<span aria-hidden="true">📷</span><span class="ptxt">إرفاق صورة</span></label>' +
+    '<img class="thumb" alt="" hidden><span class="pstatus"></span></div>';
+}
+
+function radiosHtml(f, options, isCheck) {
+  return '<div class="chips' + (options.length > 3 ? ' many' : '') + '" role="radiogroup" aria-label="' + esc(f.label) + '">' +
+    options.map(function (o) {
+      return '<label class="chip ' + (isCheck ? CHOICE_CLASS[o] || '' : '') + '"><input type="radio" name="' + f.id + '" value="' + esc(o) + '" data-answer="' + f.id + '"><span>' + esc(o) + '</span></label>';
+    }).join('') + '</div>';
+}
+
+function fieldHtml(f) {
+  const open = '<div class="card' + (f.type === 'check' ? ' item' : '') + '" data-field="' + f.id + '">';
+  const err = '<div class="err" role="alert"></div></div>';
+  switch (f.type) {
+    case 'text':
+    case 'date':
+    case 'email':
+      return open + '<label class="lbl" for="f_' + f.id + '">' + esc(f.label) + reqMark(f) + '</label>' +
+        '<input class="inp" id="f_' + f.id + '" type="' + f.type + '" data-answer="' + f.id + '"' + (f.type !== 'date' ? ' maxlength="300"' : '') +
+        (f.type === 'email' ? ' inputmode="email" autocomplete="email" dir="ltr" placeholder="kitchen@example.com"' : '') + '>' + err;
+    case 'textarea':
+      return open + '<label class="lbl" for="f_' + f.id + '">' + esc(f.label) + reqMark(f) + '</label>' +
+        '<textarea class="inp" id="f_' + f.id + '" data-answer="' + f.id + '" maxlength="5000"></textarea>' + err;
+    case 'choice':
+      return open + '<div class="lbl">' + esc(f.label) + reqMark(f) + '</div>' + radiosHtml(f, f.options, false) + err;
+    case 'photo':
+      return open + '<div class="lbl">📷 ' + esc(f.label) + reqMark(f) + '</div>' + photoHtml(f.id, f.label) + err;
+    case 'check':
+      return open + '<div class="item-q"><span class="code">' + f.code + '</span><p>' + esc(f.label) + '</p></div>' +
+        radiosHtml(f, DEF.choices, true) +
+        '<div class="item-tools">' + photoHtml(f.id, 'صورة البند ' + f.code) + '</div>' +
+        '<input class="inp note" type="text" maxlength="2000" data-note="' + f.id + '" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة على البند ' + f.code + '">' +
+        detailsHtml(f) + err;
+  }
+  return '';
+}
+
+function detailRadios(f, key, options, cls) {
+  return '<div class="chips' + (options.length > 3 ? ' many' : '') + '" role="radiogroup">' + options.map(function (o, i) {
+    return '<label class="chip ' + (cls ? cls[i] || '' : '') + '"><input type="radio" name="' + f.id + '__' + key + '" value="' + esc(o) +
+      '" data-detail="' + f.id + '" data-key="' + key + '"><span>' + esc(o) + '</span></label>';
+  }).join('') + '</div>';
+}
+function detailsHtml(f) {
+  return '<div class="ncd" data-ncd="' + f.id + '" hidden><div class="ncd-t">بيانات الملاحظة (تظهر في تقرير العميل)</div>' +
+    '<div class="lbl-s">درجة الخطورة <span class="req">*</span></div>' + detailRadios(f, 'severity', DEF.severities, ['sev-high', 'sev-med', 'sev-low']) +
+    '<input class="inp" type="text" maxlength="1000" data-detail="' + f.id + '" data-key="impact" placeholder="الأثر المحتمل (اختياري)">' +
+    '<textarea class="inp" maxlength="1500" data-detail="' + f.id + '" data-key="action" placeholder="الإجراء التصحيحي المطلوب (مطلوب)"></textarea>' +
+    '<div class="lbl-s">المدة المقترحة للتصحيح <span class="req">*</span></div>' + detailRadios(f, 'duration', DEF.durations) + '</div>';
+}
+
+function render() {
+  $('#brandName').textContent = S.brandName + ' | ' + S.orgName;
+  $('#brandTitle').textContent = S.title;
+  $('#logo').innerHTML = S.logo ? '<img src="' + S.logo + '" alt="' + esc(S.brandName) + '">' : '<div class="mark">QS</div>';
+  document.documentElement.style.setProperty('--brand', S.primary);
+  if (S.accent) document.documentElement.style.setProperty('--accent', S.accent);
+
+  $('#form').innerHTML = DEF.pages.map(function (p, i) {
+    return '<section class="page" data-page="' + i + '">' +
+      '<div class="page-head"><div class="step">الخطوة ' + (i + 1) + ' من ' + DEF.pages.length + '</div><h1>' + esc(p.title) + '</h1></div>' +
+      (i === 0 && S.subtitle ? '<p style="margin:-6px 2px 14px;color:var(--muted);font-size:14px">' + esc(S.subtitle) + '. يرجى توثيق جميع بنود التفتيش بالصور.</p>' : '') +
+      (p.notice ? '<div class="notice"><b>' + esc(p.notice.title) + '</b>' + esc(p.notice.text) + '</div>' : '') +
+      (p.image ? '<div class="ref-img"><img src="' + p.image.src + '" alt="' + esc(p.image.caption) + '"><div>' + esc(p.image.caption) + '</div></div>' : '') +
+      p.fields.map(fieldHtml).join('') + '</section>';
+  }).join('');
+
+  $('#jump').innerHTML = DEF.pages.map(function (p, i) { return '<option value="' + i + '">' + esc(p.title) + '</option>'; }).join('');
+  restoreValues();
+}
+
+function restoreValues() {
+  Object.keys(FIELDS).forEach(function (id) {
+    const f = FIELDS[id], v = state.answers[id];
+    if (v != null) {
+      if (f.type === 'choice' || f.type === 'check') {
+        document.querySelectorAll('input[name="' + id + '"]').forEach(function (r) { r.checked = r.value === v; });
+      } else {
+        const el = $('[data-answer="' + id + '"]'); if (el) el.value = v;
+      }
+    }
+    if (f.type === 'check') {
+      const n = $('[data-note="' + id + '"]'); if (n) n.value = state.notes[id] || '';
+      const d = (state.details || {})[id] || {};
+      document.querySelectorAll('[data-detail="' + id + '"]').forEach(function (el) {
+        const val = d[el.dataset.key] || '';
+        if (el.type === 'radio') el.checked = el.value === val; else el.value = val;
+      });
+      updateItemState(id);
+    }
+    if (f.type === 'check' || f.type === 'photo') updatePhotoUI(id);
+  });
+}
+
+function updateItemState(id) {
+  const card = $('[data-field="' + id + '"]'); if (!card) return;
+  const v = state.answers[id];
+  card.classList.remove('s-ok', 's-bad', 's-na');
+  if (STATE_CLASS[v]) card.classList.add(STATE_CLASS[v]);
+  const note = $('[data-note="' + id + '"]');
+  note.placeholder = v === 'غير منطبق' ? 'سبب عدم الانطباق (مطلوب)' : v === 'غير مطابق' ? 'وصف الملاحظة كما رُصدت (مطلوب)' : 'ملاحظة (اختياري)';
+  const ncd = $('[data-ncd="' + id + '"]'); if (ncd) ncd.hidden = v !== 'غير مطابق';
+}
+
+function updatePhotoUI(id) {
+  const box = $('[data-photo="' + id + '"]'); if (!box) return;
+  const p = state.photos[id], img = $('.thumb', box), status = $('.pstatus', box), txt = $('.ptxt', box);
+  box.classList.remove('done', 'fail');
+  if (uploading[id]) { status.textContent = 'جارٍ رفع الصورة…'; txt.textContent = 'إرفاق صورة'; }
+  else if (p && p.fileId) { box.classList.add('done'); status.textContent = '✓ تم الرفع'; txt.textContent = 'تغيير الصورة'; }
+  else if (box.dataset.failed) { box.classList.add('fail'); status.textContent = 'تعذّر الرفع، حاول مرة أخرى'; }
+  else { status.textContent = ''; txt.textContent = 'إرفاق صورة'; }
+  if (p && p.thumb) { img.src = p.thumb; img.hidden = false; } else { img.hidden = true; }
+  updateUploadNote();
+}
+
+function updateUploadNote() {
+  const n = Object.keys(uploading).length;
+  $('#uploadNote').textContent = n ? 'جارٍ رفع ' + n + ' صورة…' : '';
+}
+
+/* ---------- الصور ---------- */
+function compressImage(file) {
+  return new Promise(function (resolve, reject) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      const draw = function (max, q) {
+        const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', q);
+      };
+      const out = { dataUrl: draw(1280, 0.75), thumb: draw(140, 0.7) };
+      URL.revokeObjectURL(url);
+      resolve(out);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('تعذّر قراءة الصورة. جرّب صورة أخرى.')); };
+    img.src = url;
+  });
+}
+
+function handlePhoto(id, file) {
+  if (!file) return;
+  const box = $('[data-photo="' + id + '"]');
+  delete box.dataset.failed;
+  uploading[id] = true; updatePhotoUI(id);
+  compressImage(file)
+    .then(function (img) {
+      return run('uploadPhoto', img.dataUrl, id).then(function (r) {
+        state.photos[id] = { fileId: r.id, thumb: img.thumb };
+      });
+    })
+    .then(function () { delete uploading[id]; clearError(id); updatePhotoUI(id); saveDraft(); })
+    .catch(function (e) { delete uploading[id]; box.dataset.failed = '1'; updatePhotoUI(id); toast(errMsg(e) || 'تعذّر رفع الصورة'); });
+}
+
+/* ---------- التحقق ---------- */
+function fieldError(f) {
+  const v = String(state.answers[f.id] || '').trim();
+  if (f.type === 'check') {
+    if (!v) return 'اختر نتيجة البند.';
+    if (v === 'غير منطبق' && !String(state.notes[f.id] || '').trim()) return 'اكتب سبب عدم الانطباق.';
+    if (v === 'غير مطابق') {
+      const d = (state.details || {})[f.id] || {};
+      if (!String(state.notes[f.id] || '').trim()) return 'اكتب وصف الملاحظة.';
+      if (!d.severity) return 'اختر درجة الخطورة.';
+      if (!String(d.action || '').trim()) return 'اكتب الإجراء التصحيحي المطلوب.';
+      if (!d.duration) return 'اختر المدة المقترحة للتصحيح.';
+    }
+    if (S.photoRequired && !(state.photos[f.id] && state.photos[f.id].fileId)) return uploading[f.id] ? 'انتظر حتى يكتمل رفع الصورة.' : 'أرفق صورة توضح حالة البند.';
+    return '';
+  }
+  if (f.type === 'photo') return f.required && !(state.photos[f.id] && state.photos[f.id].fileId) ? 'أرفق الصورة المطلوبة.' : '';
+  if (f.required && !v) return f.type === 'choice' ? 'اختر إجابة.' : 'هذا الحقل مطلوب.';
+  if (f.type === 'email' && v && !v.split(/[\s,;،]+/).filter(Boolean).every(function (e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); })) return 'اكتب بريدًا إلكترونيًا صحيحًا.';
+  return '';
+}
+function setError(id, msg) {
+  const card = $('[data-field="' + id + '"]'); if (!card) return;
+  card.classList.toggle('has-error', !!msg);
+  $('.err', card).textContent = msg || '';
+}
+function clearError(id) {
+  const card = $('[data-field="' + id + '"]');
+  if (card && card.classList.contains('has-error')) setError(id, fieldError(FIELDS[id]));
+}
+function validatePage(i, show) {
+  let first = null;
+  DEF.pages[i].fields.forEach(function (f) {
+    const msg = fieldError(f);
+    if (show) setError(f.id, msg);
+    if (msg && !first) first = f.id;
+  });
+  return first;
+}
+
+/* ---------- التنقل ---------- */
+function showPage(i) {
+  pageIdx = Math.max(0, Math.min(DEF.pages.length - 1, i));
+  document.querySelectorAll('.page').forEach(function (p) { p.classList.toggle('active', +p.dataset.page === pageIdx); });
+  $('#bar').style.width = ((pageIdx + 1) / DEF.pages.length * 100) + '%';
+  $('#jump').value = pageIdx;
+  $('#prevBtn').disabled = pageIdx === 0;
+  $('#nextBtn').textContent = pageIdx === DEF.pages.length - 1 ? 'إرسال التقرير' : 'التالي';
+  window.scrollTo(0, 0);
+  saveDraft();
+}
+function focusField(id) {
+  const card = $('[data-field="' + id + '"]');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function next() {
+  const bad = validatePage(pageIdx, true);
+  if (bad) { focusField(bad); toast('يرجى استكمال البنود المطلوبة في هذا القسم.'); return; }
+  if (pageIdx < DEF.pages.length - 1) showPage(pageIdx + 1);
+  else submit();
+}
+
+/* ---------- الإرسال ---------- */
+function submit() {
+  if (Object.keys(uploading).length) { toast('انتظر حتى يكتمل رفع الصور.'); return; }
+  for (let i = 0; i < DEF.pages.length; i++) {
+    const bad = validatePage(i, true);
+    if (bad) { showPage(i); setTimeout(function () { focusField(bad); }, 50); toast('توجد بنود ناقصة في: ' + DEF.pages[i].title); return; }
+  }
+  const photos = {};
+  Object.keys(state.photos).forEach(function (k) { if (state.photos[k] && state.photos[k].fileId) photos[k] = state.photos[k].fileId; });
+  $('#overlay').classList.add('show');
+  $('#nextBtn').disabled = true;
+  run('submitInspection', { answers: state.answers, notes: state.notes, details: state.details || {}, photos: photos, submissionId: state.submissionId })
+    .then(function (r) { $('#overlay').classList.remove('show'); clearDraft(); showDone(r); })
+    .catch(function (e) {
+      $('#overlay').classList.remove('show'); $('#nextBtn').disabled = false;
+      toast('لم يتم الإرسال: ' + (errMsg(e) || 'تحقق من الاتصال وحاول مرة أخرى.'));
+    });
+}
+function pct(r) { return r == null ? '—' : (Math.round(r * 1000) / 10) + '%'; }
+function showDone(r) {
+  $('#form').hidden = true; $('#nav').hidden = true; $('#draftBanner').hidden = true; $('#progressRow').hidden = true;
+  const v = $('#doneView'); v.hidden = false;
+  v.innerHTML = '<div class="done-card"><div class="done-icon">✓</div><h1>تم تسجيل نتائج الزيارة بنجاح</h1>' +
+    '<p style="color:var(--muted);margin:0">تم إرسال التقرير إلى بريد المطبخ والإدارة. شكرًا لكم.</p>' +
+    '<div class="kpis">' +
+    '<div class="kpi"><b style="color:var(--brand)">' + pct(r.rate) + '</b><span>نسبة الالتزام</span></div>' +
+    '<div class="kpi"><b style="color:var(--ok)">' + r.compliant + '</b><span>مطابق</span></div>' +
+    '<div class="kpi"><b style="color:var(--bad)">' + r.nonCompliant + '</b><span>غير مطابق</span></div>' +
+    '<div class="kpi"><b style="color:var(--na)">' + r.notApplicable + '</b><span>غير منطبق</span></div></div>' +
+    '<button type="button" class="btn btn-primary" style="width:100%" id="newVisit">بدء زيارة جديدة</button></div>';
+  $('#newVisit').onclick = resetAll;
+  window.scrollTo(0, 0);
+}
+function resetAll() {
+  clearDraft(); state = newState();
+  $('#form').hidden = false; $('#nav').hidden = false; $('#progressRow').hidden = false;
+  $('#doneView').hidden = true; $('#draftBanner').hidden = true; $('#nextBtn').disabled = false;
+  document.querySelectorAll('.photo').forEach(function (b) { delete b.dataset.failed; });
+  document.querySelectorAll('.card.has-error').forEach(function (c) { c.classList.remove('has-error'); });
+  $('#form').reset();
+  restoreValues(); showPage(0);
+}
+
+function setDetail(id, key, value) {
+  state.details = state.details || {};
+  state.details[id] = state.details[id] || {};
+  state.details[id][key] = value;
+  clearError(id); saveDraft();
+}
+
+/* ---------- الأحداث ---------- */
+document.addEventListener('DOMContentLoaded', function () {
+  const hasDraft = loadDraft();
+  render();
+  if (hasDraft) $('#draftBanner').hidden = false;
+  if (!state.answers.visitDate) {
+    const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    state.answers.visitDate = d.toISOString().slice(0, 10);
+    const el = $('[data-answer="visitDate"]'); if (el) el.value = state.answers.visitDate;
+  }
+  showPage(state.page || 0);
+
+  const form = $('#form');
+  form.addEventListener('input', function (e) {
+    const t = e.target;
+    if (t.dataset.answer && t.type !== 'radio') { state.answers[t.dataset.answer] = t.value; clearError(t.dataset.answer); saveDraft(); }
+    if (t.dataset.note) { state.notes[t.dataset.note] = t.value; clearError(t.dataset.note); saveDraft(); }
+    if (t.dataset.detail && t.type !== 'radio') { setDetail(t.dataset.detail, t.dataset.key, t.value); }
+  });
+  form.addEventListener('change', function (e) {
+    const t = e.target;
+    if (t.type === 'radio' && t.dataset.answer) {
+      const id = t.dataset.answer;
+      state.answers[id] = t.value;
+      if (FIELDS[id].type === 'check') updateItemState(id);
+      clearError(id); saveDraft();
+    }
+    if (t.type === 'radio' && t.dataset.detail) { setDetail(t.dataset.detail, t.dataset.key, t.value); }
+    if (t.dataset.photoInput) { handlePhoto(t.dataset.photoInput, t.files && t.files[0]); t.value = ''; }
+  });
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+
+  $('#nextBtn').onclick = next;
+  $('#prevBtn').onclick = function () { showPage(pageIdx - 1); };
+  $('#jump').onchange = function () { showPage(+this.value); };
+  $('#resetBtn').onclick = function () {
+    if (window.confirm('سيتم حذف البيانات غير المرسلة والبدء بزيارة جديدة. هل أنت متأكد؟')) resetAll();
+  };
+  window.addEventListener('beforeunload', function (e) {
+    if (Object.keys(uploading).length) { e.preventDefault(); e.returnValue = ''; }
+  });
+});
+</script>
+</body>
+</html>
